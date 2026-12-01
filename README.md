@@ -206,11 +206,9 @@ and pretending otherwise would break the argument.
 
 | what the camera sees | reading | what the model gets |
 |---|---|---|
-| nothing moving | `idle` | `flow` = 0 |
-| lower half moving | `slope moving` | `flow` 0..1 → material injected into the channel |
-| lower half moving, then the whole frame jumps | `flow` | the flow reached the lens |
-| upper half moving | ignored | nothing - foliage is not a landslide |
-| upper half moving, then the whole frame jumps | `camera hit` | the device was struck: **pause**, count the frame, report nothing |
+| lower half still | `idle` | `material` = 0, nothing enters |
+| lower half moving | `moving` | `material` 0..1, injected into the channel |
+| upper half moving | ignored | nothing, whatever the lower half is doing |
 
 The word *material* is used in the sense of Iverson (1997), who describes a
 debris flow as a mixture of water and sediment moving as one body - not water
@@ -236,14 +234,9 @@ the interaction. The material the camera sees did not appear locally: it started
 upstream, out of frame, and is arriving. Rainfall is still the trigger in the
 model; `--rain 0.7` shows a slope failing on rainfall alone with the camera idle.
 
-**Telling a flow from a broken camera.** A whole-frame jump has two causes: the
-flow reached the lens, or something hit the device. The order of events separates
-them. If the lower half was moving in the previous moment, the ground led, and
-the jump is the flow arriving. If the lower half was still, the view changed for
-another reason, and the frame is discarded: the simulation pauses, the ignored
-frames are counted, and nothing is added to the model. Reporting a disaster
-because a bird hit a camera would be the wrong failure mode for a monitoring
-system.
+There is no fault detection: a hand over the lens looks exactly like a slope
+failing, because both are large changes in the lower half. That is a limitation
+of a one-feature detector and it is listed in the Reflection.
 
 The abstraction is worth stating plainly: the camera does not know what soil is.
 It knows where the pixels changed. Treating the lower half of the frame as "the
@@ -352,7 +345,8 @@ terrain model — both listed in the Reflection.
 
 
 Three scenarios, each run for 120 frames on a 20 × 52 grid (seed 11).
-`python src/main.py --compare` reproduces this table:
+Each setting was run for 120 steps on a 20 x 52 grid; the numbers below
+come straight from `field.stats()` at the end of that run:
 
 | scenario | moisture | vegetation | rain | risk | peak debris | area | safe / damaged / destroyed | first failure |
 |---|---|---|---|---|---|---|---|---|
@@ -468,11 +462,19 @@ debris grids, and the collapse that occurred when failure depended on a global
 moisture value instead of the water present on each cell.
 
 The model choice, the terrain shape, the four rule thresholds, all parameter
-tuning (run against the three scenarios with `--compare`), the recorded
+tuning (measured on the three settings above), the recorded
 demonstration and the three implementations compared in the Reflection are my own
 work. The structure and wording of this report were drafted with the assistant's
 help and then revised by me. I can explain each function in the repository line
 by line.
+
+**What it cannot do.** Two things are worth stating plainly. First, there is no
+fault detection: a hand covering the lens produces the same reading as a slope
+failing, because both are a large change in the lower half of the frame, so the
+model would report a landslide. A second feature - for example whether the
+motion persists, or how the brightness changes - would separate them, and that is
+the first thing to add. Second, the camera cannot see depth: material far from
+the lens and material right in front of it both read as "movement".
 
 ## 6. References
 

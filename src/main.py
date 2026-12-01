@@ -3,29 +3,7 @@ import time
 
 from debris_field import DebrisField
 from rain_source import MotionSource, StormSignal
-from visualise import bar, enable_ansi, render
-
-
-CASES = [("healthy", 0.30, 0.90, 0.30),
-         ("deforested", 0.50, 0.20, 0.50),
-         ("extreme", 0.80, 0.20, 0.90)]
-
-
-def compare(frames):
-    print("scenario      risk  label        peak  area  safe hurt lost")
-    for name, moisture, vegetation, rain in CASES:
-        field = DebrisField(20, 52, moisture=moisture,
-                            vegetation=vegetation, seed=11)
-        peak = 0.0
-        for i in range(frames):
-            field.rain = rain
-            field.step()
-            peak = max(peak, field.stats()["volume"])
-        stats = field.stats()
-        hurt = stats["damage"]
-        print(f"{name:<11}{field.risk_score():>6.1f}  {field.risk_label():<10}"
-              f"{peak:>7.2f}{stats['affected']:>6}"
-              f"{hurt['safe']:>6}{hurt['damaged']:>6}{hurt['destroyed']:>6}")
+from visualise import bar, render
 
 
 def build_source(name, gain, split):
@@ -54,39 +32,31 @@ def main():
     ap.add_argument("--rain", type=float, default=0.0)
     ap.add_argument("--gain", type=float, default=1.0)
     ap.add_argument("--split", type=float, default=0.6)
-    ap.add_argument("--compare", action="store_true")
     args = ap.parse_args()
 
-    if args.compare:
-        compare(args.frames or 120)
-        return
-
-    enable_ansi()
     source = build_source(args.source, args.gain, args.split)
     field = DebrisField(args.rows, args.cols,
                         moisture=args.moisture, vegetation=args.vegetation)
 
     frame = 0
-    blocked = 0
     guess = (0, 0, {"safe": 0, "damaged": 0, "destroyed": 0})
     try:
         while args.frames == 0 or frame < args.frames:
-            rain_from_source, material = source.read_features()
+            signal = source.read()
 
             if args.source == "storm":
-                field.rain = rain_from_source
+                field.rain = signal
                 field.material = 0.0
+                material = 0.0
             else:
                 field.rain = args.rain
-                field.material = material
+                field.material = signal
+                material = signal
 
             if frame % 10 == 0:
                 guess = field.forecast(60, field.rain)
 
-            if source.event == "blocked":
-                blocked += 1
-            else:
-                field.step()
+            field.step()
 
             head = [
                 f"DEBRIS FLOW  frame {frame}  source: {source.name}"
@@ -102,11 +72,6 @@ def main():
                 head.append(f"forecast: failure in {first / args.fps:.1f}s"
                             f"   area ~{area} cells"
                             f"   houses lost {hurt['destroyed']}")
-            if source.event == "blocked":
-                head.append(f"!! CAMERA HIT - not a landslide, {blocked} frames skipped")
-            elif source.event == "ground":
-                head.append("!! FLOW REACHED THE LENS - ground moved first")
-
             render(field, head)
             frame += 1
             time.sleep(1.0 / args.fps)

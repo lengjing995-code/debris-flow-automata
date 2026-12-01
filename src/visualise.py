@@ -8,10 +8,8 @@ CYAN = "\033[96m"
 WHITE = "\033[97m"
 RAMP = " .:-=+*#%@"
 
-
-def enable_ansi():
-    if os.name == "nt":
-        os.system("")
+if os.name == "nt":
+    os.system("")
 
 
 def bar(value, width=20):
