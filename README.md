@@ -31,7 +31,7 @@ Two levels, neither of which needs a GUI:
 
 | level | how | what changes |
 |---|---|---|
-| live signal | camera (default): move something in the lower half of the frame | how much mud is moving 0..1, every frame - the upper half is ignored |
+| live signal | camera (default): move something in the lower half of the frame | how much material is moving 0..1, every frame - the upper half is ignored |
 | parameters at launch | `--moisture 0.8 --vegetation 0.2` | the terrain's susceptibility |
 | weather at launch | `--rain 0.8` | rainfall intensity for this scenario |
 
@@ -143,7 +143,7 @@ what a machine moving through the terrain would actually need to know.
 | 5 | functions and return values | `make_grid()`, `copy_grid()`, `clamp()`, `slope()`, `risk_score()` |
 | 6 | signal features | `MotionSource.read_features()` returns two values, `(rain, flow)` |
 | 7 | classes, `self`, exceptions | `DebrisField`; the three setters `raise ValueError` on bad input |
-| 8 | encapsulation, inheritance, polymorphism | `SignalSource` base class, `MotionSource` and `StormSignal` subclasses; `.rain` and `.mud` are the only doors into the rules |
+| 8 | encapsulation, inheritance, polymorphism | `SignalSource` base class, `MotionSource` and `StormSignal` subclasses; `.rain` and `.material` are the only doors into the rules |
 
 Apart from OpenCV (camera) and NumPy, everything is standard library. The code
 sticks to the constructs the labs covered: simple conditions are written with
@@ -161,7 +161,7 @@ value so the two inputs can be separated:
 | nothing moving, `--rain 0.8` | 131.6 | 367 | 2 destroyed, 1 damaged |
 
 Where the material enters matters less than what the automaton does with it. The
-mud input writes into **four cells** at the head of the channel; twenty-five steps
+the material input writes into **four cells** at the head of the channel; twenty-five steps
 later **fifty-one** are affected. The other forty-seven cells were not observed
 by anything - they are the result of D8 routing and the deposition rule. That is
 the part of the model the camera cannot supply.
@@ -189,7 +189,7 @@ Two inputs reach the grid, through two different setters:
 
 | input | comes from | setter |
 |---|---|---|
-| `mud` - material already moving | camera, lower half of the frame | `field.mud = flow` |
+| `material` - what is already moving | camera, lower half of the frame | `field.material = flow` |
 | `rain` - how hard it is raining | `--rain` on the command line | `field.rain = args.rain` |
 
 `rain_source.py` turns pixels into a flow value. `debris_field.py` owns all the
@@ -304,6 +304,20 @@ risk = 100 × (0.30 × moisture + 0.30 × slope_term + 0.25 × rain + 0.15 × (1
 
 Labels: ≤30 LOW, ≤60 MODERATE, ≤80 HIGH, else VERY HIGH.
 
+The conversion from camera motion to material supply is a single named gain:
+
+```python
+self.supply_gain = 0.6      # 1.0 of camera motion adds this much debris per step
+...
+self.debris[row][c] += self.supply_gain * self._material
+```
+
+It is a calibration constant, not a measurement: it converts "how many pixels
+changed" into "how much material enters the channel per step", and it was set by
+eye so that a hand movement produces a visible flow. Any real deployment would
+have to fit this gain against observed events; here it is stated openly rather
+than buried in the code.
+
 ## 4. Results
 
 #### Prediction: what the model actually claims
@@ -342,7 +356,7 @@ terrain into a debris flow — which is the argument the model is built to make.
 Video: https://youtu.be/u-TnBr1gaO8
 
 The recording is 20 seconds: the valley is quiet, a hand moves in the lower half
-and debris appears, the hand moves up and out, and the mud sets until the
+and debris appears, the hand moves up and out, and the material settles until the
 affected area returns to zero.
 
 ## 5. Reflection

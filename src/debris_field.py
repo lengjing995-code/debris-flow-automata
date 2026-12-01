@@ -45,7 +45,7 @@ class DebrisField:
         self.moisture = moisture
         self.vegetation = vegetation
         self._rain = 0.0
-        self._mud = 0.0
+        self._material = 0.0
 
         # numbers I tuned by running it
         self.fail_slope = 0.22
@@ -54,6 +54,10 @@ class DebrisField:
         self.water_flow = 0.65
         self.debris_flow = 0.45
         self.deposit_slope = 0.06
+
+        # calibration: 1.0 of camera motion adds this much debris per step.
+        # tuned by hand so that waving produces a flow you can see, not a formula
+        self.supply_gain = 0.6
 
         self.build_terrain()
         self.houses = []
@@ -90,15 +94,15 @@ class DebrisField:
         self._rain = value
 
     @property
-    def mud(self):
-        """Mud seen moving in the camera, entering at the head of the channel."""
-        return self._mud
+    def material(self):
+        """Material seen moving in the camera, entering at the head of the channel."""
+        return self._material
 
-    @mud.setter
-    def mud(self, value):
+    @material.setter
+    def material(self, value):
         if not 0.0 <= value <= 1.0:
-            raise ValueError("mud must be 0..1")
-        self._mud = value
+            raise ValueError("material must be 0..1")
+        self._material = value
 
     # ---------------------------------------------------------------- rules
     def step(self):
@@ -150,12 +154,12 @@ class DebrisField:
     def add_observed(self):
         """What the camera sees moving at the bottom of the frame is already
         material in motion, so it enters the channel directly."""
-        if self._mud <= 0.0:
+        if self._material <= 0.0:
             return
         row = max(1, self.rows // 3)
         mid = self.cols // 2
         for c in range(max(0, mid - 2), min(self.cols, mid + 2)):
-            self.debris[row][c] += 0.6 * self._mud
+            self.debris[row][c] += self.supply_gain * self._material
 
     def check_slope(self):
         for r in range(self.rows):
