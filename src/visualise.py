@@ -1,9 +1,3 @@
-"""Draw the valley in the terminal.
-
-    H  house      D  moving debris      ~  surface water
-    . : - = + * # % @   ground height, low to high
-"""
-
 import os
 import sys
 
@@ -32,7 +26,6 @@ def bar(value, width=20):
 
 
 def render(field, header):
-    # find the lowest and highest point first, so the shades use the full range
     low = high = None
     for r in range(field.rows):
         for c in range(field.cols):
@@ -45,7 +38,6 @@ def render(field, header):
 
     lines = list(header)
     lines.append("+" + "-" * field.cols + "+")
-
     for r in range(field.rows):
         row = []
         for c in range(field.cols):
@@ -59,7 +51,6 @@ def render(field, header):
                 i = int((field.surface(r, c) - low) / span * 9.99)
                 row.append(DIM + RAMP[i] + RESET)
         lines.append("|" + "".join(row) + "|")
-
     lines.append("+" + "-" * field.cols + "+")
 
     stats = field.stats()

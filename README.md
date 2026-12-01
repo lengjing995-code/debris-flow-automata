@@ -345,7 +345,7 @@ terrain model — both listed in the Reflection.
 
 
 Three scenarios, each run for 120 frames on a 20 × 52 grid (seed 11).
-`python src/demo_compare.py` reproduces this table:
+`python src/main.py --compare` reproduces this table:
 
 | scenario | moisture | vegetation | rain | risk | peak debris | area | safe / damaged / destroyed | first failure |
 |---|---|---|---|---|---|---|---|---|
@@ -461,7 +461,7 @@ debris grids, and the collapse that occurred when failure depended on a global
 moisture value instead of the water present on each cell.
 
 The model choice, the terrain shape, the four rule thresholds, all parameter
-tuning (run against the three scenarios in `demo_compare.py`), the recorded
+tuning (run against the three scenarios with `--compare`), the recorded
 demonstration and the three implementations compared in the Reflection are my own
 work. The structure and wording of this report were drafted with the assistant's
 help and then revised by me. I can explain each function in the repository line
