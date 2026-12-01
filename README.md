@@ -169,34 +169,53 @@ the part of the model the camera cannot supply.
 Material seen at the bottom reaches the houses within a second; rain alone has to
 wet the slope first, but once it does the footprint is five times larger.
 
-#### Two inputs, two different jobs
-
-They are not the same thing and they do not feed the same rule:
-
-```
---rain 0.8   →  moisture rises  →  wetness                       ┐
-                                            + slope  →  failure  ├─ decides IF it fails
-camera motion in the lower half  →  feed  →  debris in the channel ┘  reports THAT it failed
-```
-
-Rainfall and slope decide whether a cell can fail (`check_slope`, line 171). The
-camera does not take part in that decision - it reports material that is already
-moving, which is what a monitoring camera can actually see. In other words the
-camera is an *observation of the consequence*, not a measurement of the cause.
-
 ### System Architecture
 
 ```
-rain_source.py   →  debris_field.py  →  visualise.py
- storm / mic /       terrain + soil +     height ramp, water,
- camera              water + debris       debris, structures
-                            ↑
-                       main.py orchestrates
+   camera                    --rain 0.8
+      │                          │
+      │  frame difference        │  scenario rainfall
+      ▼                          ▼
+ ┌─────────────┐          ┌──────────────┐
+ │ rain_source │── flow ─▶│              │
+ └─────────────┘          │ debris_field │──▶ visualise.py
+                          │  (the grid)  │      draws only
+                          └──────────────┘
+                                 ▲
+                            main.py wires it up
 ```
 
-`rain_source.py` produces one number per frame. `debris_field.py` owns all the
+Two inputs reach the grid, through two different setters:
+
+| input | comes from | setter |
+|---|---|---|
+| `feed` - material already moving | camera, lower half of the frame | `field.feed = flow` |
+| `rain` - how hard it is raining | `--rain` on the command line | `field.rain = args.rain` |
+
+`rain_source.py` turns pixels into a flow value. `debris_field.py` owns all the
 state and all the rules. `visualise.py` only draws and reports; it computes
 nothing. `main.py` connects them and nothing else.
+
+### Cell state: what is "alive" here
+
+A classic automaton has two states per cell. This one has **four numbers**,
+which is the continuous version of the same idea:
+
+| number | meaning | the "alive" version of it |
+|---|---|---|
+| `elev` | ground height | always present, never changes except by deposition |
+| `soil` | loose material sitting on the cell | alive when `soil > 0.05`, dead (bare rock) when it is not |
+| `water` | surface water on the cell | the trigger: a cell only fails if it has water |
+| `debris` | material currently in motion | the "firing" state - drawn as `D` |
+
+A cell therefore goes through a life cycle rather than a binary flip:
+
+```
+soil  ->  (wet + steep)  ->  debris  ->  (flat ground)  ->  soil again
+```
+
+That loop is the whole automaton. Nothing is created or destroyed; material
+changes state and moves.
 
 ### Signal Processing
 
@@ -241,100 +260,6 @@ It knows where the pixels changed. Treating the lower half of the frame as "the
 slope" is a design decision, not a measurement - and it is testable: move
 something at the bottom and the model responds, wave at the top and nothing
 happens.
-
-### System Architecture
-
-```
-rain_source.py   →  debris_field.py  →  visualise.py
- storm / mic /       terrain + soil +     height ramp, water,
- camera              water + debris       debris, structures
-                            ↑
-                       main.py orchestrates
-```
-
-`rain_source.py` produces one number per frame. `debris_field.py` owns all the
-state and all the rules. `visualise.py` only draws and reports; it computes
-nothing. `main.py` connects them and nothing else.
-
-### Signal Processing
-
-The signal is not one number but **two features per frame** — this is where the
-signal-analysis part of the module does real work rather than passing a value
-along:
-
-| source | how it is produced | rain | flow |
-|---|---|---|---|
-| `motion` (default) | camera, frame difference, split across the middle of the image | motion in the **upper half** (weather) | motion in the **lower half** (material already moving) |
-| `storm` | synthetic: two sine components plus random bursts | the wave | always 0 |
-
-**Why the frame is split in two.** Rain falls downwards, so movement at the
-*bottom* of the picture cannot be rain — it is material already in motion. The
-image is therefore cut across the middle and the two halves do different jobs:
-the upper half stands in for weather and drives `rain`, the lower half is read as
-material on the move and is injected straight into the channel as `feed`.
-Getting this the wrong way round (treating all motion as rainfall) was the first
-version of the signal design, and it made the model behave as if every hand
-movement were a rainstorm.
-
-#### Four states, decided from which half moves first
-
-The camera is a sensor, and a sensor can be hit. Order and timing separate the
-four cases the system actually needs to distinguish:
-
-| what happens | reading | what the program does |
-|---|---|---|
-| upper half moves, lower still | `quiet` | weather only: rainfall rises, the slope wets up, nothing has failed yet |
-| lower half moves, upper still | `slope moving` | material is already on the move: it is fed into the channel immediately |
-| lower half moves, then the whole frame jumps | `flow` | the flow reached the lens; keep simulating |
-| upper half moves, then the whole frame jumps | `camera hit` | the device was struck; **pause**, count the frame, do not report a disaster |
-
-The last two are the interesting pair. A bird hitting the camera and a debris
-flow arriving at the camera look identical in a single frame difference; they
-differ only in what was moving *before* the jump. This is signal analysis, and it
-sits upstream of the automaton: the grid never sees an image, only `rain` and
-`feed`.
-
-**Telling a slope failure from a broken camera.** A whole-frame jump has two
-possible causes: the failure reached the lens, or something hit the device - a
-branch, a bird, a falling object. The order of events separates them. If the
-lower half was moving in the previous moment, the ground led, and the jump is
-the flow arriving. If the lower half was still, the view changed for some other
-reason, and the frame is discarded: the simulation pauses, a counter of ignored
-views is shown, and nothing is added to the model. Reporting a disaster because a
-bird hit a camera would be the wrong failure mode for a monitoring system.
-
-The abstraction is deliberate and worth stating: the camera does not know what
-soil is. It knows where the pixels changed. Treating the lower half of the frame
-as "the slope" is a design decision, not a measurement.
-
-Duration needs no separate feature: moisture accumulates at `0.008 × rain` per
-step and drains `0.002` when it stops raining, so how long the motion lasts is
-integrated automatically into whether the slope is primed.
-
-The two halves therefore do different things, and the difference is measurable.
-On a 16 x 44 grid, twenty steps:
-
-| what the camera sees | debris | affected area | houses |
-|---|---|---|---|
-| nothing | 0.0 | 0 | 6 safe |
-| lower half only (feed 0.5) | 9.3 | 59 | 2 damaged |
-| upper half only (rain 0.8) | 116.9 | 379 | widespread failure |
-
-Material at the bottom of the frame reaches the houses within seconds; rain alone
-has to wet the slope first, but once it does the failure is much larger.
-
-The value enters the model at exactly one place:
-
-```python
-@rain.setter
-def rain(self, value):
-    if not 0.0 <= value <= 1.0:
-        raise ValueError(f"rain must be 0..1, got {value}")
-    self._rain = value
-```
-
-Validation happens at the door, so the automaton can never be driven with an
-out-of-range value regardless of what the source does.
 
 ### Cellular Automata
 
