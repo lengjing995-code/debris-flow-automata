@@ -8,7 +8,8 @@
 ```bash
 pip install -r requirements.txt        # opencv-python + numpy for the camera
 python src/main.py                     # camera watches the slope (default)
-python src/main.py --rain 0.8           # heavy-rain scenario, camera still live
+python src/main.py --rain 0.8           # heavy rain, camera still live
+python src/main.py --rain 0             # dry day: only the camera drives it
 python src/main.py --source storm      # no hardware at all
 python src/main.py --frames 300        # stop after 300 frames
 ```
@@ -33,7 +34,7 @@ Two levels, neither of which needs a GUI:
 |---|---|---|
 | live signal | camera (default): move something in the lower half of the frame | how much material is moving 0..1, every frame - the upper half is ignored |
 | parameters at launch | `--moisture 0.8 --vegetation 0.2` | the terrain's susceptibility |
-| weather at launch | `--rain 0.8` | rainfall intensity for this scenario |
+| weather at launch | `--rain 0.8` (default `0`) | rainfall intensity for this scenario |
 
 The brief asks for a signal that is "captured and streamed" into the program and
 for a visualisation — "printing the grid to our terminal every time-step" is
@@ -228,6 +229,12 @@ across the picture in a measurable way. Rainfall is therefore set per scenario,
 which is also how the rainfall-threshold literature is written - a given
 intensity-duration pair either does or does not trigger failure
 (Caine, 1980; Guzzetti et al., 2008).
+
+**Why the default is a dry day.** With `--rain 0` nothing fails on its own, so
+every change on screen comes from the camera - that is the cleanest way to show
+the interaction. The material the camera sees did not appear locally: it started
+upstream, out of frame, and is arriving. Rainfall is still the trigger in the
+model; `--rain 0.7` shows a slope failing on rainfall alone with the camera idle.
 
 **Telling a flow from a broken camera.** A whole-frame jump has two causes: the
 flow reached the lens, or something hit the device. The order of events separates
