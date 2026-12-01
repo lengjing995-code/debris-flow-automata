@@ -45,7 +45,7 @@ class DebrisField:
         self.moisture = moisture
         self.vegetation = vegetation
         self._rain = 0.0
-        self._feed = 0.0
+        self._mud = 0.0
 
         # numbers I tuned by running it
         self.fail_slope = 0.22
@@ -90,15 +90,15 @@ class DebrisField:
         self._rain = value
 
     @property
-    def feed(self):
-        """Material seen moving in the camera, entering at the head of the channel."""
-        return self._feed
+    def mud(self):
+        """Mud seen moving in the camera, entering at the head of the channel."""
+        return self._mud
 
-    @feed.setter
-    def feed(self, value):
+    @mud.setter
+    def mud(self, value):
         if not 0.0 <= value <= 1.0:
-            raise ValueError("feed must be 0..1")
-        self._feed = value
+            raise ValueError("mud must be 0..1")
+        self._mud = value
 
     # ---------------------------------------------------------------- rules
     def step(self):
@@ -150,12 +150,12 @@ class DebrisField:
     def add_observed(self):
         """What the camera sees moving at the bottom of the frame is already
         material in motion, so it enters the channel directly."""
-        if self._feed <= 0.0:
+        if self._mud <= 0.0:
             return
         row = max(1, self.rows // 3)
         mid = self.cols // 2
         for c in range(max(0, mid - 2), min(self.cols, mid + 2)):
-            self.debris[row][c] += 0.6 * self._feed
+            self.debris[row][c] += 0.6 * self._mud
 
     def check_slope(self):
         for r in range(self.rows):

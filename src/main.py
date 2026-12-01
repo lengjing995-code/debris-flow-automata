@@ -60,10 +60,10 @@ def main():
             # the camera supplies what it sees moving, rainfall is the scenario
             if args.source == "storm":
                 field.rain = rain_from_source
-                field.feed = 0.0
+                field.mud = 0.0
             else:
                 field.rain = args.rain
-                field.feed = flow
+                field.mud = flow
             rain = field.rain
 
             # every 10 frames, look ahead on a copy and report the outlook
@@ -78,7 +78,7 @@ def main():
             head = [
                 f"DEBRIS FLOW  frame {frame}  source: {source.name}"
                 f"  scene: {source.scene}",
-                f"rain {bar(rain)} {rain:.2f}  material {bar(flow, 10)} {flow:.2f}"
+                f"rain {bar(rain)} {rain:.2f} (set)   mud {bar(flow, 10)} {flow:.2f} (camera)"
                 f"  moisture {field.moisture:.2f}  plants {field.vegetation:.2f}",
             ]
             # every 10 frames, look ahead on a copy and report the outlook
