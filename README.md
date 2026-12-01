@@ -211,6 +211,10 @@ and pretending otherwise would break the argument.
 | upper half moving | ignored | nothing - foliage is not a landslide |
 | upper half moving, then the whole frame jumps | `camera hit` | the device was struck: **pause**, count the frame, report nothing |
 
+The word *material* is used in the sense of Iverson (1997), who describes a
+debris flow as a mixture of water and sediment moving as one body - not water
+alone, and not a slurry of mud only.
+
 **Why only the lower half.** Material flows downhill, so if the slope is failing
 the movement appears at the bottom of the picture first. Movement at the top is a
 branch, a hand, a curtain. Splitting the frame and ignoring the upper half is a
@@ -490,7 +494,7 @@ Landslide Early Warning System: toolbox and general concepts', *Natural Hazards
 and Earth System Sciences*, 13(1), pp. 85-90. doi:10.5194/nhess-13-85-2013.
 
 Iverson, R.M. (1997) 'The physics of debris flows', *Reviews of Geophysics*,
-35(3), pp. 245–296.
+35(3), pp. 245–296. doi:10.1029/97RG00426.
 
 Montgomery, D.R. and Dietrich, W.E. (1994) 'A physically based model for the
 topographic control on shallow landsliding', *Water Resources Research*, 30(4),
@@ -498,6 +502,6 @@ pp. 1153-1171. doi:10.1029/93WR02979.
 
 O'Callaghan, J.F. and Mark, D.M. (1984) 'The extraction of drainage networks from
 digital elevation data', *Computer Vision, Graphics, and Image Processing*,
-28(3), pp. 323–344.
+28(3), pp. 323–344. doi:10.1016/S0734-189X(84)80011-0.
 
 Wolfram, S. (2002) *A New Kind of Science*. Champaign, IL: Wolfram Media.
