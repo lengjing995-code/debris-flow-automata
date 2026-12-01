@@ -154,7 +154,7 @@ class DebrisField:
             return
         row = max(1, self.rows // 3)
         mid = self.cols // 2
-        for c in range(max(0, mid - 2), min(self.cols, mid + 3)):
+        for c in range(max(0, mid - 2), min(self.cols, mid + 2)):
             self.debris[row][c] += 0.6 * self._feed
 
     def check_slope(self):

@@ -1,4 +1,4 @@
-# DebrisFlow Lab — a rainfall-driven debris flow automaton
+# DebrisFlow Lab - a camera-driven debris flow automaton
 
 > A small valley, four environmental controls, and a debris flow that starts
 > where the ground is wet and steep enough to let go.
@@ -31,7 +31,7 @@ Two levels, neither of which needs a GUI:
 
 | level | how | what changes |
 |---|---|---|
-| live signal | camera (default): move something in either half of the frame | rainfall (upper half) and material feed (lower half), every frame |
+| live signal | camera (default): move something in the lower half of the frame | material feed 0..1, every frame - the upper half is ignored |
 | parameters at launch | `--moisture 0.8 --vegetation 0.2` | the terrain's susceptibility |
 | weather at launch | `--rain 0.8` | rainfall intensity for this scenario |
 
@@ -157,12 +157,12 @@ value so the two inputs can be separated:
 | input | debris | affected area | houses |
 |---|---|---|---|
 | nothing moving, `--rain 0` | 0.0 | 0 | 6 safe |
-| lower half moving (flow 0.5), `--rain 0` | 9.5 | 62 | 3 damaged |
-| nothing moving, `--rain 0.8` | 131.6 | 367 | 2 destroyed |
+| lower half moving (flow 0.5), `--rain 0` | 7.5 | 51 | 6 safe |
+| nothing moving, `--rain 0.8` | 131.6 | 367 | 2 destroyed, 1 damaged |
 
 Where the material enters matters less than what the automaton does with it. The
 feed writes into **four cells** at the head of the channel; twenty-five steps
-later **sixty-two** are affected. The other fifty-eight cells were not observed
+later **fifty-one** are affected. The other forty-seven cells were not observed
 by anything - they are the result of D8 routing and the deposition rule. That is
 the part of the model the camera cannot supply.
 
@@ -173,15 +173,15 @@ wet the slope first, but once it does the footprint is five times larger.
 
 ```
    camera                    --rain 0.8
-      │                          │
-      │  frame difference        │  scenario rainfall
-      ▼                          ▼
- ┌─────────────┐          ┌──────────────┐
- │ rain_source │── flow ─▶│              │
- └─────────────┘          │ debris_field │──▶ visualise.py
-                          │  (the grid)  │      draws only
-                          └──────────────┘
-                                 ▲
+      |                          |
+      |  frame difference        |  scenario rainfall
+      v                          v
+ +-------------+          +--------------+
+ | rain_source |-- flow ->|              |
+ +-------------+          | debris_field |--> visualise.py
+                          |  (the grid)  |      draws only
+                          +--------------+
+                                 ^
                             main.py wires it up
 ```
 
@@ -270,7 +270,7 @@ of lists of floats). One step, four rules:
 | rule | implementation |
 |---|---|
 | rainfall | water added to the upper quarter of the grid; moisture rises by `0.008 × rain × (1 − 0.5 × vegetation)` |
-| failure | a cell releases `6%` of its soil if `slope > 0.22` and `wetness > 0.70`, where `wetness = (0.25 × moisture + 0.75 × local water) × (1 − 0.45 × vegetation)` |
+| failure | a cell releases `6%` of its soil if `slope > 0.22` and `wetness > 0.55`, where `wetness = (0.25 × moisture + 0.75 × local water) × (1 − 0.45 × vegetation)` |
 | transport | `75%` of surface water and `45%` of debris move to the steepest downhill neighbour (D8) |
 | deposit | on ground flatter than slope `0.06`, half the debris settles; when the rain stops, the rest sets at 6% per step |
 
