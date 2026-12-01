@@ -40,7 +40,7 @@ for a visualisation — "printing the grid to our terminal every time-step" is
 explicitly allowed. The interaction therefore lives in the data path, not in a
 window: a number arrives, the rules change, the grid redraws.
 
-## Introduction
+## 1. Introduction
 
 This project models a debris flow as a cellular automaton on a small terrain
 grid: a V-shaped valley with high walls, a channel down the middle, and a basin
@@ -59,7 +59,7 @@ motion, the affected area, and the state of six structures (safe, damaged,
 destroyed). The score is a weighted scenario index, **not** a calibrated
 probability of a real landslide — see Reflection.
 
-## Background
+## 2. Background
 
 <!-- Drafted from the current code. To make it yours, rewrite the last sentence of
      the third paragraph (your own position) and add one sentence about why you
@@ -108,11 +108,11 @@ weather, and motion in the lower half, used as direct evidence that material is
 already moving. Everything after that — saturation, failure, routing, deposition
 — is computed by the automaton, not measured.
 
-Operational warning systems put the same three pieces in series: monitoring
-(rain gauges, extensometers, cameras), a threshold or forecast step that decides
-whether the monitored state is dangerous, and a dissemination step that turns
-that decision into an alert (Intrieri et al., 2013). This project implements the
-first two and replaces the third with a terminal display.
+An operational landslide early warning system is described as four activities in
+series: design, monitoring, forecasting, and education (Intrieri et al., 2013).
+This project implements the middle two - monitoring and forecasting - with a
+camera instead of a rain gauge, and replaces the alerting stage with a terminal
+display. It is the same shape of system with the social parts removed.
 
 Cellular-automaton runout models are used in regional hazard mapping, where the
 requirement is a plausible footprint and a comparable risk ranking between
@@ -130,9 +130,9 @@ statistics of event sizes, it tracks the geometry of the flow — how much mater
 is moving, how much ground is covered, which structures are hit — because that is
 what a machine moving through the terrain would actually need to know.
 
-## Implementation
+## 3. Implementation
 
-### What in this repository comes from the term
+**What in this repository comes from the term.**
 
 | week | concept | where it is used, by name |
 |---|---|---|
@@ -169,7 +169,7 @@ the part of the model the camera cannot supply.
 Material seen at the bottom reaches the houses within a second; rain alone has to
 wet the slope first, but once it does the footprint is five times larger.
 
-### System Architecture
+### 3.1 System Architecture
 
 ```
    camera                    --rain 0.8
@@ -196,28 +196,7 @@ Two inputs reach the grid, through two different setters:
 state and all the rules. `visualise.py` only draws and reports; it computes
 nothing. `main.py` connects them and nothing else.
 
-### Cell state: what is "alive" here
-
-A classic automaton has two states per cell. This one has **four numbers**,
-which is the continuous version of the same idea:
-
-| number | meaning | the "alive" version of it |
-|---|---|---|
-| `elev` | ground height | always present, never changes except by deposition |
-| `soil` | loose material sitting on the cell | alive when `soil > 0.05`, dead (bare rock) when it is not |
-| `water` | surface water on the cell | the trigger: a cell only fails if it has water |
-| `debris` | material currently in motion | the "firing" state - drawn as `D` |
-
-A cell therefore goes through a life cycle rather than a binary flip:
-
-```
-soil  ->  (wet + steep)  ->  debris  ->  (flat ground)  ->  soil again
-```
-
-That loop is the whole automaton. Nothing is created or destroyed; material
-changes state and moves.
-
-### Signal Processing
+### 3.2 Signal Processing
 
 The camera supplies **one** thing: whether material is moving in the lower half
 of the frame. Rainfall is not read from the camera - it is a scenario parameter
@@ -261,7 +240,29 @@ slope" is a design decision, not a measurement - and it is testable: move
 something at the bottom and the model responds, wave at the top and nothing
 happens.
 
-### Cellular Automata
+### 3.3 Cellular Automata
+
+#### Cell state: what is "alive" here
+
+A classic automaton has two states per cell. This one has **four numbers**,
+which is the continuous version of the same idea:
+
+| number | meaning | the "alive" version of it |
+|---|---|---|
+| `elev` | ground height | always present, never changes except by deposition |
+| `soil` | loose material sitting on the cell | alive when `soil > 0.05`, dead (bare rock) when it is not |
+| `water` | surface water on the cell | the trigger: a cell only fails if it has water |
+| `debris` | material currently in motion | the "firing" state - drawn as `D` |
+
+A cell therefore goes through a life cycle rather than a binary flip:
+
+```
+soil  ->  (wet + steep)  ->  debris  ->  (flat ground)  ->  soil again
+```
+
+That loop is the whole automaton. Nothing is created or destroyed; material
+changes state and moves.
+
 
 Grid: 20 × 52 by default. Layers: `elev`, `soil`, `water`, `debris` (all lists
 of lists of floats). One step, four rules:
@@ -283,7 +284,7 @@ model is supposed to show.
 it is four lines of code, and its artefacts are well documented (flow lines,
 no lateral spreading) — which makes them easy to state honestly in Reflection.
 
-### Interface Design
+### 3.4 Interface Design
 
 The four controls each act on a different term, so their effects are separable:
 
@@ -303,7 +304,9 @@ risk = 100 × (0.30 × moisture + 0.30 × slope_term + 0.25 × rain + 0.15 × (1
 
 Labels: ≤30 LOW, ≤60 MODERATE, ≤80 HIGH, else VERY HIGH.
 
-### Prediction: what the model actually claims
+## 4. Results
+
+#### Prediction: what the model actually claims
 
 Every ten frames the model copies its own state, runs it forward sixty steps with
 the present rainfall held constant, and reports three numbers: **steps until
@@ -322,7 +325,6 @@ forecast. It answers "if it keeps raining like this, when does the slope go and
 how big does it get". A real forecast would need a rainfall forecast and a real
 terrain model — both listed in the Reflection.
 
-## Results
 
 Three scenarios, each run for 120 frames on a 20 × 52 grid (seed 11).
 `python src/demo_compare.py` reproduces this table:
@@ -343,7 +345,7 @@ The recording is 20 seconds: the valley is quiet, a hand moves in the lower half
 and debris appears, the hand moves up and out, and the mud sets until the
 affected area returns to zero.
 
-## Reflection
+## 5. Reflection
 
 <!-- Drafted from the code and the measured results. Keep the structure, but make
      the last paragraph yours — it is the part a marker reads most closely. -->
@@ -395,7 +397,7 @@ the failure rule used the global figure, and the whole valley let go in a single
 step: a collapse, not a flow. The difference between the two versions is the
 difference between a picture of a disaster and a model of one.
 
-### What building the same skeleton three times showed me
+#### What building the same skeleton three times showed me
 
 I implemented the same four-part structure — grid, signal, step, measure — three
 times: once as a fire front, once as this debris flow, once as a model of mood
@@ -427,7 +429,7 @@ progressively more dangerous instead of adding linearly. That single change woul
 make the second hour of rain behave differently from the first — which is what
 real catchments do and what this version cannot show.
 
-## LLM Usage
+## LLM usage (module requirement)
 
 <!-- Required by the unit contract (LLM Usage Contract, clause: homework and final
      project). Check the dates, the tool and the division of work against what you
@@ -447,7 +449,7 @@ work. The structure and wording of this report were drafted with the assistant's
 help and then revised by me. I can explain each function in the repository line
 by line.
 
-## References
+## 6. References
 
 <!-- Harvard, alphabetical. Add any source you actually read beyond these. -->
 
@@ -457,7 +459,7 @@ analysis*. USGS Open-File Report 02-424. Reston, VA: US Geological Survey.
 
 Caine, N. (1980) 'The rainfall intensity-duration control of shallow landslides
 and debris flows', *Geografiska Annaler: Series A, Physical Geography*, 62(1-2),
-pp. 23-27.
+pp. 23-27. doi:10.1080/04353676.1980.11879996.
 
 Drossel, B. and Schwabl, F. (1992) 'Self-organized critical forest-fire model',
 *Physical Review Letters*, 69(11), pp. 1629–1632.
@@ -467,18 +469,18 @@ Conway's new solitaire game "life"', *Scientific American*, 223(4), pp. 120–12
 
 Guzzetti, F., Peruccacci, S., Rossi, M. and Stark, C.P. (2008) 'The rainfall
 intensity-duration control of shallow landslides and debris flows: an update',
-*Landslides*, 5(1), pp. 3-17.
+*Landslides*, 5(1), pp. 3-17. doi:10.1007/s10346-007-0112-1.
 
 Intrieri, E., Gigli, G., Casagli, N. and Nadim, F. (2013) 'Brief communication:
 Landslide Early Warning System: toolbox and general concepts', *Natural Hazards
-and Earth System Sciences*, 13(1), pp. 85-90.
+and Earth System Sciences*, 13(1), pp. 85-90. doi:10.5194/nhess-13-85-2013.
 
 Iverson, R.M. (1997) 'The physics of debris flows', *Reviews of Geophysics*,
 35(3), pp. 245–296.
 
 Montgomery, D.R. and Dietrich, W.E. (1994) 'A physically based model for the
 topographic control on shallow landsliding', *Water Resources Research*, 30(4),
-pp. 1153-1171.
+pp. 1153-1171. doi:10.1029/93WR02979.
 
 O'Callaghan, J.F. and Mark, D.M. (1984) 'The extraction of drainage networks from
 digital elevation data', *Computer Vision, Graphics, and Image Processing*,
