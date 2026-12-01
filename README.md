@@ -210,9 +210,10 @@ and pretending otherwise would break the argument.
 | lower half moving | `moving` | `material` 0..1, injected into the channel |
 | upper half moving | ignored | nothing, whatever the lower half is doing |
 
-The word *material* is used in the sense of Iverson (1997), who describes a
-debris flow as a mixture of water and sediment moving as one body - not water
-alone, and not a slurry of mud only.
+The word *material* means whatever the camera sees moving in the lower half of
+the frame - mud, soil and stones together. It is used in the sense of Iverson
+(1997), who describes a debris flow as a mixture of water and sediment moving as
+one body, not water alone and not a smooth slurry of mud.
 
 **Why only the lower half.** Material flows downhill, so if the slope is failing
 the movement appears at the bottom of the picture first. Movement at the top is a

@@ -78,6 +78,7 @@ class DebrisField:
 
     @property
     def material(self):
+        # what the camera sees moving: mud, soil and stones together
         return self._material
 
     @material.setter
