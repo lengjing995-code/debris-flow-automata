@@ -217,7 +217,8 @@ one body, not water alone and not a smooth slurry of mud.
 
 **The upper half is a disturbance, not a signal.** A plant moving in a draught,
 an animal walking past, a sleeve, someone reaching over the desk - all of it sits
-above the split line, is measured, and is then thrown away. It cannot produce
+above the split line (the default cut is 45% down the frame), is measured,
+and is then thrown away. It cannot produce
 material whatever the lower half is doing, so waving a hand at the top of the
 frame never starts a flow. One measurement is taken from the lower half of the
 image and nothing else is consulted.

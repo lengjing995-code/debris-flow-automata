@@ -39,7 +39,7 @@ class StormSignal(SignalSource):
 class MotionSource(SignalSource):
     name = "camera"
 
-    def __init__(self, index=0, gain=8.0, split=0.6):
+    def __init__(self, index=0, gain=8.0, split=0.45):
         import cv2
 
         self.cv2 = cv2

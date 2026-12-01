@@ -31,7 +31,7 @@ def main():
     ap.add_argument("--vegetation", type=float, default=0.35)
     ap.add_argument("--rain", type=float, default=0.0)
     ap.add_argument("--gain", type=float, default=1.0)
-    ap.add_argument("--split", type=float, default=0.6)
+    ap.add_argument("--split", type=float, default=0.45)
     args = ap.parse_args()
 
     source = build_source(args.source, args.gain, args.split)
