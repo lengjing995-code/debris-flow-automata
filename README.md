@@ -215,6 +215,13 @@ the frame - mud, soil and stones together. It is used in the sense of Iverson
 (1997), who describes a debris flow as a mixture of water and sediment moving as
 one body, not water alone and not a smooth slurry of mud.
 
+**The upper half is a disturbance, not a signal.** A plant moving in a draught,
+an animal walking past, a sleeve, someone reaching over the desk - all of it sits
+above the split line, is measured, and is then thrown away. It cannot produce
+material whatever the lower half is doing, so waving a hand at the top of the
+frame never starts a flow. One measurement is taken from the lower half of the
+image and nothing else is consulted.
+
 **Why only the lower half.** Material flows downhill, so if the slope is failing
 the movement appears at the bottom of the picture first. Movement at the top is a
 branch, a hand, a curtain. Splitting the frame and ignoring the upper half is a
