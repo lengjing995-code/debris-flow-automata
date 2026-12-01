@@ -12,8 +12,7 @@ CASES = [("healthy", 0.30, 0.90, 0.30),
 
 
 def compare(frames):
-    print(f"{'scenario':<11}{'risk':>6}  {'label':<10}{'peak':>9}{'area':>6}"
-          f"{'safe':>6}{'hurt':>6}{'lost':>6}")
+    print("scenario      risk  label        peak  area  safe hurt lost")
     for name, moisture, vegetation, rain in CASES:
         field = DebrisField(20, 52, moisture=moisture,
                             vegetation=vegetation, seed=11)
@@ -21,19 +20,19 @@ def compare(frames):
         for i in range(frames):
             field.rain = rain
             field.step()
-            if field.stats()["volume"] > peak:
-                peak = field.stats()["volume"]
-        hurt = field.damage()
+            peak = max(peak, field.stats()["volume"])
+        stats = field.stats()
+        hurt = stats["damage"]
         print(f"{name:<11}{field.risk_score():>6.1f}  {field.risk_label():<10}"
-              f"{peak:>9.2f}{field.stats()['affected']:>6}"
+              f"{peak:>7.2f}{stats['affected']:>6}"
               f"{hurt['safe']:>6}{hurt['damaged']:>6}{hurt['destroyed']:>6}")
 
 
-def build_source(name, gain, preview, split):
+def build_source(name, gain, split):
     if name == "storm":
         return StormSignal()
     try:
-        src = MotionSource(gain=gain, preview=preview, split=split)
+        src = MotionSource(gain=gain, split=split)
         src.probe()
         print("[camera: move something in the lower half - that is the slope]")
         time.sleep(1.0)
@@ -55,7 +54,6 @@ def main():
     ap.add_argument("--rain", type=float, default=0.0)
     ap.add_argument("--gain", type=float, default=1.0)
     ap.add_argument("--split", type=float, default=0.6)
-    ap.add_argument("--preview", action="store_true")
     ap.add_argument("--compare", action="store_true")
     args = ap.parse_args()
 
@@ -64,7 +62,7 @@ def main():
         return
 
     enable_ansi()
-    source = build_source(args.source, args.gain, args.preview, args.split)
+    source = build_source(args.source, args.gain, args.split)
     field = DebrisField(args.rows, args.cols,
                         moisture=args.moisture, vegetation=args.vegetation)
 
@@ -108,10 +106,6 @@ def main():
                 head.append(f"!! CAMERA HIT - not a landslide, {blocked} frames skipped")
             elif source.event == "ground":
                 head.append("!! FLOW REACHED THE LENS - ground moved first")
-
-            if args.preview and source.ascii_lines:
-                head.append("camera view:")
-                head.extend(source.ascii_lines)
 
             render(field, head)
             frame += 1

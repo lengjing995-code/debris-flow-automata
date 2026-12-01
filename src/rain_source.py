@@ -15,7 +15,6 @@ class SignalSource:
     name = "base"
     event = "none"
     scene = "none"
-    ascii_lines = []
 
     def read_features(self):
         raise NotImplementedError
@@ -25,7 +24,7 @@ class SignalSource:
 
 
 class StormSignal(SignalSource):
-    name = "made up storm"
+    name = "storm"
 
     def __init__(self, period_s=24.0):
         self.period_s = period_s
@@ -48,9 +47,8 @@ class StormSignal(SignalSource):
 
 class MotionSource(SignalSource):
     name = "camera"
-    RAMP = "@%#*+=-:. "
 
-    def __init__(self, index=0, gain=8.0, shock=0.12, preview=False, split=0.6):
+    def __init__(self, index=0, gain=8.0, shock=0.12, split=0.6):
         import cv2
 
         self.cv2 = cv2
@@ -59,7 +57,6 @@ class MotionSource(SignalSource):
             raise RuntimeError(f"camera {index} did not open")
         self.gain = gain
         self.shock = shock
-        self.preview = preview
         self.split = split
         self.prev = None
         self.recent = []
@@ -77,24 +74,7 @@ class MotionSource(SignalSource):
         diff = self.cv2.absdiff(self.prev, grey)
         self.prev = grey
         half = int(grey.shape[0] * self.split)
-        bottom = float(diff[half:, :].mean()) / 255.0
-        whole = float(diff.mean()) / 255.0
-        if self.preview:
-            self.ascii_lines = self.to_ascii(grey)
-        return bottom, whole
-
-    def to_ascii(self, grey, width=40, height=8):
-        small = self.cv2.resize(grey, (width, height))
-        small = self.cv2.normalize(small, None, 0, 255, self.cv2.NORM_MINMAX)
-        lines = []
-        for row in small:
-            text = ""
-            for value in row:
-                index = int(int(value) / 256 * len(self.RAMP))
-                text += self.RAMP[min(index, len(self.RAMP) - 1)]
-            lines.append(text)
-        lines.insert(int(height * self.split) - 1, "-" * width + "  <- slope below")
-        return lines
+        return float(diff[half:, :].mean()) / 255.0, float(diff.mean()) / 255.0
 
     def probe(self):
         for _ in range(8):
@@ -118,12 +98,8 @@ class MotionSource(SignalSource):
         if self.cool > 0:
             self.cool -= 1
         elif whole > self.shock:
-            if was_moving:
-                self.scene = "flow"
-                self.event = "ground"
-            else:
-                self.scene = "camera hit"
-                self.event = "blocked"
+            self.scene = "flow" if was_moving else "camera hit"
+            self.event = "ground" if was_moving else "blocked"
             self.cool = 30
         elif bottom > 0.005:
             self.scene = "slope moving"

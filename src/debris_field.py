@@ -212,7 +212,14 @@ class DebrisField:
             return "HIGH"
         return "VERY HIGH"
 
-    def damage(self):
+    def stats(self):
+        volume = 0.0
+        affected = 0
+        for r in range(self.rows):
+            for c in range(self.cols):
+                if self.debris[r][c] > 0.05:
+                    affected += 1
+                volume += self.debris[r][c]
         safe = damaged = destroyed = 0
         for r, c in self.houses:
             depth = self.debris[r][c]
@@ -222,17 +229,8 @@ class DebrisField:
                 damaged += 1
             else:
                 destroyed += 1
-        return {"safe": safe, "damaged": damaged, "destroyed": destroyed}
-
-    def stats(self):
-        volume = 0.0
-        affected = 0
-        for r in range(self.rows):
-            for c in range(self.cols):
-                if self.debris[r][c] > 0.05:
-                    affected += 1
-                volume += self.debris[r][c]
-        return {"volume": volume, "affected": affected, "damage": self.damage()}
+        hurt = {"safe": safe, "damaged": damaged, "destroyed": destroyed}
+        return {"volume": volume, "affected": affected, "damage": hurt}
 
     def forecast(self, steps=60, rain=None):
         if rain is None:
@@ -240,10 +238,9 @@ class DebrisField:
         keep = (copy_grid(self.water), copy_grid(self.debris),
                 copy_grid(self.soil), copy_grid(self.elev), self.moisture)
         start = self.stats()["volume"]
-        old_rain = self._rain
+        old = self._rain
         self._rain = rain
-        first = 0
-        peak = 0
+        first = peak = 0
         for i in range(steps):
             self.step()
             now = self.stats()
@@ -251,7 +248,7 @@ class DebrisField:
                 first = i + 1
             if now["affected"] > peak:
                 peak = now["affected"]
-        hurt = self.damage()
+        hurt = now["damage"]
         self.water, self.debris, self.soil, self.elev, self.moisture = keep
-        self._rain = old_rain
+        self._rain = old
         return first, peak, hurt
