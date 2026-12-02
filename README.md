@@ -367,7 +367,7 @@ The healthy scenario produces **no failure at all**: with 90% cover, the wetness
 term never crosses the threshold. Removing the vegetation is what turns the same
 terrain into a debris flow — which is the argument the model is built to make.
 
-Video: https://youtu.be/u-TnBr1gaO8
+Video: https://youtu.be/BkNyXRaqZV0
 
 The recording is sixteen seconds, and it is worth saying exactly what happens in
 it:
