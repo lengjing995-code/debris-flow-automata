@@ -369,9 +369,28 @@ terrain into a debris flow — which is the argument the model is built to make.
 
 Video: https://youtu.be/u-TnBr1gaO8
 
-The recording is 20 seconds: the valley is quiet, a hand moves in the lower half
-and debris appears, the hand moves up and out, and the material settles until the
-affected area returns to zero.
+The recording is sixteen seconds, and it is worth saying exactly what happens in
+it:
+
+| time | what the camera sees | on screen |
+|---|---|---|
+| 0:00-0:06 | a hand near the top of the frame | `scene: idle`, `material 0.00`, no debris |
+| 0:07-0:11 | a hand at desk level, in the lower part | `scene: moving`, `material 0.37`, debris appears, `area 12` |
+| 0:12-0:13 | the hand is taken away | `material 0.00`, the debris stops growing |
+| 0:14-0:16 | the hand returns briefly | `material 0.39`, the debris grows again |
+
+A single noisy frame is not treated as a landslide. One flicker of movement
+injects a small amount of material, which appears as a single `D` and settles
+within about a second; only movement that keeps coming builds a flow that spreads
+down the channel. The recording contains a few of those single-frame blips, in
+both halves of the frame, and they behave this way: a mark that fades rather than
+a slope that fails.
+
+That behaviour is deliberate but not filtered. There is no persistence test - the
+model reacts to the current frame, not to a run of frames - so a blip does put a
+little material into the grid. What stops it from becoming a disaster is the
+settling rule, not a smarter detector. Adding a short "the motion must last n
+frames" filter would be the first improvement (see Reflection).
 
 ## 5. Reflection
 
@@ -476,6 +495,13 @@ demonstration and the three implementations compared in the Reflection are my ow
 work. The structure and wording of this report were drafted with the assistant's
 help and then revised by me. I can explain each function in the repository line
 by line.
+
+**No persistence filter.** The detector looks at one frame at a time. A real
+monitoring system would require the motion to last, say, two or three seconds
+before calling it a flow, because a bird, a gust of wind or a hand produces a
+single spike. Here a spike adds a little material which then settles, so it shows
+up as a fading mark rather than a failure - acceptable for a demonstration, not
+for an alarm.
 
 **What it cannot do.** Two things are worth stating plainly. First, there is no
 fault detection: a hand covering the lens produces the same reading as a slope
