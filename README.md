@@ -3,6 +3,8 @@
 > A small valley, four environmental controls, and a debris flow that starts
 > where the ground is wet and steep enough to let go.
 
+Repository: https://github.com/lengjing995-code/debris-flow-automata
+
 ## How to run
 
 ```bash
